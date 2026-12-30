@@ -143,6 +143,20 @@ section { padding: 80px 0; }
 .site-header.is-over-dark .brand { color: var(--bg-accent); }
 .site-header.is-over-dark .nav-menu-btn { color: var(--bg); }
 
+.official-bar {
+  display: block;
+  padding: 9px 16px;
+  background: var(--fg-accent);
+  color: var(--bg);
+  font-family: var(--font-sans);
+  font-size: 13px;
+  line-height: 1.4;
+  text-align: center;
+}
+.official-bar span,
+.official-link { text-decoration: underline; text-underline-offset: 3px; }
+.official-link { color: var(--fg-accent); }
+
 .header-inner {
   display: flex;
   align-items: center;

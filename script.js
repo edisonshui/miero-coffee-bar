@@ -218,69 +218,6 @@ const PANEL_PHOTOS = {
     panels.forEach(function (p) { root.appendChild(p); });
   })();
 
-  // ---- Hours: Mon-Thu + Sun 7am–10pm, Fri-Sat 7am–11pm ----
-  function getOpenStatus(now) {
-    // now is a JS Date; we want Pacific Time
-    // 0=Sun, 1=Mon, ... 6=Sat
-    const formatter = new Intl.DateTimeFormat('en-US', {
-      timeZone: 'America/Los_Angeles',
-      weekday: 'short',
-      hour: 'numeric', minute: 'numeric', hour12: false
-    });
-    const parts = formatter.formatToParts(now);
-    const map = Object.fromEntries(parts.map(p => [p.type, p.value]));
-    const dayMap = { Sun:0, Mon:1, Tue:2, Wed:3, Thu:4, Fri:5, Sat:6 };
-    const day = dayMap[map.weekday];
-    const hour = parseInt(map.hour, 10);
-    const minute = parseInt(map.minute, 10);
-    const mins = hour * 60 + minute;
-
-    const lateNight = (day === 5 || day === 6); // Fri or Sat
-    const openMin = 7 * 60;
-    const closeMin = lateNight ? 23 * 60 : 22 * 60;
-    const closeHour = lateNight ? 11 : 10;
-
-    const isOpen = mins >= openMin && mins < closeMin;
-    return {
-      isOpen,
-      closesAt: closeHour + 'pm',
-      opensAt: '7am'
-    };
-  }
-
-  function updatePill() {
-    const pills = document.querySelectorAll('[data-open-pill]');
-    if (!pills.length) return;
-    const status = getOpenStatus(new Date());
-    pills.forEach(pill => {
-      if (status.isOpen) {
-        pill.classList.remove('open-pill--closed');
-        pill.querySelector('[data-pill-text]').textContent = 'Open until ' + status.closesAt;
-      } else {
-        pill.classList.add('open-pill--closed');
-        pill.querySelector('[data-pill-text]').textContent = 'Opens ' + status.opensAt;
-      }
-    });
-  }
-  updatePill();
-  setInterval(updatePill, 60 * 1000);
-
-  // ---- Highlight today's row in hours table ----
-  (function highlightToday() {
-    const formatter = new Intl.DateTimeFormat('en-US', {
-      timeZone: 'America/Los_Angeles', weekday: 'short'
-    });
-    const today = formatter.format(new Date()); // "Mon"
-    document.querySelectorAll('[data-day]').forEach(row => {
-      const days = row.getAttribute('data-day').split(',');
-      if (days.includes(today)) {
-        row.classList.add('hours__row--today');
-        const tag = row.querySelector('[data-today-tag]');
-        if (tag) tag.style.display = 'inline';
-      }
-    });
-  })();
-
   // ---- Menu tabs (operates on renderMenu output) ----
   (function tabs() {
     const root = document.getElementById('menu-root');
